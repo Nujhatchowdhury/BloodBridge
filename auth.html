@@ -1,0 +1,57 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fff8f7" />
+  <title>{% if mode == 'register' %}{% if role == 'receiver' %}Receiver sign up{% else %}Donor sign up{% endif %}{% else %}Sign in{% endif %} — BloodBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'styles.css' %}" />
+</head>
+<body class="auth-body">
+  <header class="site-header auth-header">
+    <a class="brand" href="/" aria-label="BloodBridge home"><span class="brand-mark">+</span><span>Blood<span class="brand-red">Bridge</span></span></a>
+    <a class="text-link" href="/">← Back to home</a>
+  </header>
+  <main class="auth-main">
+    <section class="auth-card">
+      <div class="auth-intro"><span class="eyebrow red-eyebrow">{% if mode == 'register' %}{% if role == 'receiver' %}Receiver account{% else %}Donor account{% endif %}{% else %}Welcome back{% endif %}</span>
+        <h1>{% if mode == 'register' %}{% if role == 'receiver' %}Become a <span>receiver.</span>{% else %}Become a <span>donor.</span>{% endif %}{% else %}Good to have<br>you <span>back.</span>{% endif %}</h1>
+        <p>{% if mode == 'register' %}{% if role == 'receiver' %}Create an account to request blood and follow your requests.{% else %}Join the donor community and receive matching blood requests.{% endif %} Verify your email to activate your account.{% else %}Sign in with the email or phone number on your donor or receiver account.{% endif %}</p>
+      </div>
+      <div class="auth-tabs"><a class="{% if mode == 'login' %}active{% endif %}" href="{% url 'login' %}">Log in</a><a class="{% if mode == 'register' and role == 'donor' %}active{% endif %}" href="{% url 'register_donor' %}">Donor sign up</a><a class="{% if mode == 'register' and role == 'receiver' %}active{% endif %}" href="{% url 'register_receiver' %}">Receiver sign up</a></div>
+      {% if messages %}<div class="auth-messages">{% for message in messages %}<p class="auth-message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+      {% if mode == 'register' %}
+      <form class="auth-form" method="post" action="{% if role == 'receiver' %}{% url 'register_receiver' %}{% else %}{% url 'register_donor' %}{% endif %}">
+        {% csrf_token %}
+        <div class="auth-field-grid">
+          <label>Full name<input name="name" autocomplete="name" maxlength="150" required value="{{ values.name }}" placeholder="Your name" /></label>
+          <label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="24" required value="{{ values.phone }}" placeholder="+880 1XXX-XXXXXX" /></label>
+          {% if role == 'donor' %}
+          <label>Age<input name="age" type="number" min="1" max="120" required value="{{ values.age }}" placeholder="Age in years" /></label>
+          {% endif %}
+          <label>Blood group<select name="blood_group" required><option value="">Choose group</option>{% for code, label in groups %}<option value="{{ code }}" {% if values.blood_group == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        </div>
+        <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required value="{{ values.email }}" placeholder="you@gmail.com" /><small>Use a valid email from Gmail, Yahoo, iCloud, or another provider. We’ll send a verification code.</small></label>
+        <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Create a strong password" /><small>At least 8 characters, with an uppercase letter, a number, and a special character.</small></label>
+        <label>Confirm password<input name="confirm_password" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter your password again" /></label>
+        <button class="button auth-submit" type="submit">Create {% if role == 'receiver' %}receiver{% else %}donor{% endif %} account <span>↗</span></button>
+      </form>
+      {% else %}
+      <form class="auth-form" method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <label>Email or phone number<input name="identifier" autocomplete="username" required placeholder="Email address or phone number" /></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password" /></label>
+        <button class="button auth-submit" type="submit">Sign in <span>↗</span></button>
+      </form>
+      {% endif %}
+      <p class="auth-tagline">Give blood. Share hope. Save lives.</p>
+    </section>
+    <aside class="auth-side"><div class="auth-side-mark">+</div><p>Every connection brings<br><span>hope closer.</span></p><small>BloodBridge · Community</small></aside>
+  </main>
+  <script src="{% static 'script.js' %}"></script>
+</body>
+</html>

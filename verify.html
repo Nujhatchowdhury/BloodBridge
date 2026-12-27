@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fff8f7" />
+  <title>Verify your email — BloodBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'styles.css' %}" />
+</head>
+<body class="auth-body">
+  <header class="site-header auth-header"><a class="brand" href="/" aria-label="BloodBridge home"><span class="brand-mark">+</span><span>Blood<span class="brand-red">Bridge</span></span></a><a class="text-link" href="/">← Back to home</a></header>
+  <main class="auth-main verify-main">
+    <section class="auth-card">
+      <div class="auth-intro"><span class="eyebrow red-eyebrow">One quick check</span><h1>Check your <span>inbox.</span></h1><p>Enter the 6-digit verification code sent to {{ email_hint }}. The code expires in 10 minutes.</p></div>
+      {% if messages %}<div class="auth-messages">{% for message in messages %}<p class="auth-message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+      <form class="auth-form verify-form" method="post" action="/verify-email/">
+        {% csrf_token %}
+        <label>Verification code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="000000" /></label>
+        {% if demo_code %}<p class="auth-message success">Local demo code <strong>{{ demo_code }}</strong></p>{% endif %}
+        <button class="button auth-submit" type="submit">Verify email <span>↗</span></button>
+      </form>
+      <div class="resend-code"><p>Didn’t receive a code?</p><form method="post" action="/verify-email/resend/">{% csrf_token %}<input type="hidden" name="email" value="{{ email }}" id="resendEmail" /><button class="text-link resend-button" type="button" id="changeEmailButton">Request a new code</button></form></div>
+      <p class="auth-tagline">Give blood. Share hope. Save lives.</p>
+    </section>
+    <aside class="auth-side"><div class="auth-side-mark">+</div><p>Every donor is a bridge<br>between <span>need and hope.</span></p><small>BloodBridge · Donor community</small></aside>
+  </main>
+  <script src="{% static 'script.js' %}"></script>
+  <script>
+    document.querySelector('#changeEmailButton').addEventListener('click', () => {
+      const form = document.querySelector('.resend-code form');
+      const input = form.querySelector('input[name="email"]');
+      if (!input.value) {
+        const email = window.prompt('Enter your account email to resend the code:');
+        if (!email) return;
+        input.value = email;
+      }
+      form.submit();
+    });
+  </script>
+</body>
+</html>

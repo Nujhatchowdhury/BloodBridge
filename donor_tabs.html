@@ -1,0 +1,4 @@
+<a href="{% url 'dashboard' %}?tab=availability" {% if active_tab == 'availability' %}class="active" aria-current="page"{% endif %}>Availability</a>
+<a href="{% url 'dashboard' %}?tab=requests" {% if active_tab == 'requests' %}class="active" aria-current="page"{% endif %}>Requests</a>
+<a href="{% url 'dashboard' %}?tab=tracking" {% if active_tab == 'tracking' %}class="active" aria-current="page"{% endif %}>Tracking</a>
+<a href="{% url 'dashboard' %}?tab=history" {% if active_tab == 'history' %}class="active" aria-current="page"{% endif %}>History</a>

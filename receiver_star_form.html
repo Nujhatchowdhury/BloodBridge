@@ -1,0 +1,11 @@
+<form class="star-review-form" method="post" action="{% url 'review_receiver' offer.id %}">
+  {% csrf_token %}
+  <fieldset><legend>Review receiver</legend>
+    <div class="star-choices">
+      {% for star in "12345" %}
+      <label><input type="radio" name="rating" value="{{ star }}" required {% if offer.receiver_star_review.rating|stringformat:"s" == star %}checked{% endif %}><span aria-hidden="true">★</span><span class="star-label">{{ star }} star{{ star|pluralize }}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <button class="button button-small" type="submit">Save star review</button>
+</form>

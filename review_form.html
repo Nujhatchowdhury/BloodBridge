@@ -1,0 +1,17 @@
+<div class="review-box">
+  {% if donation.received_review %}
+    <p><strong>Review received</strong> <span class="review-stars">{{ donation.received_review.rating }}/5 ★</span></p>
+    {% if donation.received_review.comment %}<p>{{ donation.received_review.comment }}</p>{% endif %}
+  {% endif %}
+  <form method="post" action="{% url 'review_donation' donation.id %}" class="review-form">
+    {% csrf_token %}
+    <label>Your star review
+      <select name="rating" required>
+        <option value="">Choose stars</option>
+        {% for star in "12345" %}<option value="{{ star }}" {% if donation.own_review.rating|stringformat:"s" == star %}selected{% endif %}>{{ star }} star{{ star|pluralize }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Comment (optional)<textarea name="comment" maxlength="500" rows="2" placeholder="Share your experience">{{ donation.own_review.comment|default:'' }}</textarea></label>
+    <button class="button button-small" type="submit">{% if donation.own_review %}Update review{% else %}Save review{% endif %}</button>
+  </form>
+</div>

@@ -1,0 +1,24 @@
+{% load static %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receiver dashboard — BloodBridge</title><link rel="stylesheet" href="{% static 'styles.css' %}"></head>
+<body class="dashboard-body receiver-body">
+<header class="site-header dashboard-header"><a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">+</span><span>Blood<span class="brand-red">Bridge</span></span></a>
+<nav><a href="#requests">Request tracking</a><a href="{% url 'request_blood' %}">Request blood</a><a href="{% url 'request_blood' %}?emergency=1">Emergency request</a></nav>
+<form class="logout-form" action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="button button-small" type="submit">Log out</button></form></header>
+<main class="receiver-layout">
+  <section class="receiver-hero"><div><div class="eyebrow">Receiver dashboard</div><h1>Hello, {{ user.first_name }}.</h1><p>Track your requests, meet donors who offer help, and review your experience.</p></div>
+    <div class="hero-actions"><a class="button button-light" href="{% url 'request_blood' %}">Request blood ↗</a><a class="button emergency-button" href="{% url 'request_blood' %}?emergency=1">Start emergency request</a></div></section>
+  {% if messages %}<div class="auth-messages">{% for message in messages %}<p class="auth-message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+  <div class="emergency-banner" id="trackingBanner" data-url="{% url 'tracking_updates' %}" hidden>Request tracking has changed. <a href="">Refresh dashboard</a></div>
+  <section class="dashboard-stats role-stats">
+    <article class="dashboard-stat"><span class="stat-symbol red-symbol">♡</span><div><strong>{{ request_count }}</strong><span>Requests submitted</span></div></article>
+    <article class="dashboard-stat"><span class="stat-symbol coral-symbol">⌁</span><div><strong>{{ open_count }}</strong><span>Open requests</span></div></article>
+    <article class="dashboard-stat"><span class="stat-symbol green-symbol">✓</span><div><strong>{{ donation_count }}</strong><span>Donations received</span></div></article>
+    <article class="dashboard-stat"><span class="stat-symbol coral-symbol">★</span><div><strong>{% if average_rating %}{{ average_rating|floatformat:1 }}/5{% else %}—{% endif %}</strong><span>Rating from donors</span></div></article>
+  </section>
+  <section class="dashboard-panel" id="requests">
+    <div class="dashboard-panel-head"><div><div class="eyebrow red-eyebrow">Request history</div><h2>Your blood requests</h2></div></div>
+    {% include 'request_history.html' %}
+  </section>
+</main><script src="{% static 'dashboard.js' %}"></script></body></html>

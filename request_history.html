@@ -1,0 +1,41 @@
+{% for item in own_requests %}
+<article class="history-entry">
+  <div class="incoming-title"><h3>{{ item.hospital }} · {{ item.blood_group }}</h3>{% if item.is_emergency %}<span class="urgent-badge">Emergency</span>{% endif %}<span class="request-status">{{ item.get_status_display }}</span></div>
+  <p>Request #{{ item.id }} · {{ item.created_at|date:"M j, Y" }} · {{ item.confirmed_count }} of {{ item.bags_requested }} bags confirmed · {{ item.selected_count }} selected</p>
+  <div class="tracking-steps"><span class="done">1. Submitted</span><span class="{% if item.selected_count %}done{% endif %}">2. Donor selected</span><span class="{% if item.confirmed_count %}done{% endif %}">3. Donation recorded</span></div>
+  {% if item.status == 'open' or item.status == 'matched' %}<form method="post" action="{% url 'cancel_request' item.id %}">{% csrf_token %}<button class="text-button" type="submit">Cancel remaining request</button></form>{% endif %}
+  <h4>Matching donors</h4>
+  {% for offer in item.offer_list %}
+  <div class="offer-card">
+    <strong>{{ offer.donor.display_name }} · {{ offer.donor.blood_group }}</strong>
+    <p>★ {% if offer.donor_rating %}{{ offer.donor_rating|floatformat:1 }}/5{% else %}No reviews yet{% endif %} · {{ offer.donor_history|length }} recorded donation{{ offer.donor_history|length|pluralize }}</p>
+    {% if offer.donor_history %}<p>Recent donation dates
+      {% for donated_on in offer.donor_history|slice:":5" %}{{ donated_on|date:"M j, Y" }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    </p>{% endif %}
+    <p>{% if offer.status == 'responded' %}Accepted this request{% elif offer.donor.is_available %}Available · Awaiting donor acceptance{% else %}Currently unavailable · Cannot select yet{% endif %}</p>
+    {% if offer.receiver_star_review %}<p>Review for you · {{ offer.receiver_star_review.rating }}/5 ★</p>{% endif %}
+    {% if offer.donor_reported_on %}<p>Donor reported donation on {{ offer.donor_reported_on|date:"M j, Y" }}.</p>{% endif %}
+    {% if offer.donation %}
+      <span class="request-status responded">Donated {{ offer.donation.donated_on|date:"M j, Y" }}</span>
+      {% include 'review_form.html' with donation=offer.donation %}
+    {% elif item.status == 'open' or item.status == 'matched' %}
+      {% if offer.selected_at %}
+        <span class="request-status responded">Selected</span>
+        {% if offer.status == 'responded' %}
+          <p>Contact · <a class="contact-phone" href="tel:{{ offer.donor.phone }}">{{ offer.donor.phone }}</a></p>
+          <form class="donation-confirm" method="post" action="{% url 'confirm_donation' offer.id %}">
+            {% csrf_token %}<label>Donation date<input type="date" name="donated_on" required max="{% now 'Y-m-d' %}" value="{% if offer.donor_reported_on %}{{ offer.donor_reported_on|date:'Y-m-d' }}{% else %}{% now 'Y-m-d' %}{% endif %}"></label>
+            <button class="button button-small" type="submit">Confirm one bag received</button>
+          </form>
+        {% else %}<p>Waiting for this donor to accept.</p>{% endif %}
+        <form method="post" action="{% url 'unselect_donor' offer.id %}">{% csrf_token %}<button class="text-button" type="submit">Remove selection</button></form>
+      {% elif offer.status == 'responded' or offer.donor.is_available %}
+        {% if item.selected_count < item.bags_requested %}
+        <form method="post" action="{% url 'select_donor' offer.id %}">{% csrf_token %}<button class="button button-small" type="submit">Select donor</button></form>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  </div>
+  {% empty %}<p class="muted">No matching available donors yet. This list updates when donors switch to available.</p>{% endfor %}
+</article>
+{% empty %}<div class="dashboard-empty"><h3>No requests yet</h3><p>Submit a request to compare matching donors.</p><a class="text-link" href="{% url 'request_blood' %}">Request blood →</a></div>{% endfor %}

@@ -1,0 +1,6 @@
+<label>Hospital in Sylhet
+  <select name="hospital" required>
+    <option value="">Choose a hospital</option>
+    {% for hospital in hospitals %}<option value="{{ hospital }}">{{ hospital }}</option>{% endfor %}
+  </select>
+</label>
